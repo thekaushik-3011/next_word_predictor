@@ -1,0 +1,240 @@
+ST Edge AI Core v2.0.0-20049
+Created date          : 2025-04-22 21:36:44
+Parameters            : generate --target stm32f4 --name network_1 -m C:/Users/salla/Downloads/stm32_wordpredict_quant.tflite --compression none --verbosity 1 --workspace C:/Users/salla/AppData/Local/Temp/mxAI_workspace140252637940017442214254756161235 --output C:/Users/salla/.stm32cubemx/network_output
+
+Exec/report summary (generate)
+-----------------------------------------------------------------------------------------------------------
+model file         :   C:\Users\salla\Downloads\stm32_wordpredict_quant.tflite                             
+type               :   tflite                                                                              
+c_name             :   network_1                                                                           
+compression        :   none                                                                                
+options            :   allocate-inputs, allocate-outputs                                                   
+optimization       :   balanced                                                                            
+target/series      :   stm32f4                                                                             
+workspace dir      :   C:\Users\salla\AppData\Local\Temp\mxAI_workspace140252637940017442214254756161235   
+output dir         :   C:\Users\salla\.stm32cubemx\network_output                                          
+model_fmt          :   float                                                                               
+model_name         :   stm32_wordpredict_quant                                                             
+model_hash         :   0x4014e195cc80b611d0f468d0ebb286c9                                                  
+params #           :   471 items (1.84 KiB)                                                                
+-----------------------------------------------------------------------------------------------------------
+input 1/1          :   'serving_default_ke..tensor_120', f32(1x1), 4 Bytes, activations                    
+output 1/1         :   'nl_8', f32(1x13), 52 Bytes, activations                                            
+macc               :   588                                                                                 
+weights (ro)       :   1,884 B (1.84 KiB) (1 segment)                                                      
+activations (rw)   :   116 B (116 B) (1 segment) *                                                         
+ram (total)        :   116 B (116 B) = 116 + 0 + 0                                                         
+-----------------------------------------------------------------------------------------------------------
+(*) 'input'/'output' buffers can be used from the activations buffer
+
+Model name - stm32_wordpredict_quant
+------ ------------------------------------------ --------------- ------------ ------ -------------------------------- --- -------------- --------------- ---------------------------- 
+m_id   layer (type,original)                      oshape          param/size     macc                     connected to   | c_size         c_macc          c_type                       
+------ ------------------------------------------ --------------- ------------ ------ -------------------------------- --- -------------- --------------- ---------------------------- 
+0      serving_default_ke..tensor_120 (Input, )   [b:1,c:1]                                                              |                +2(+100.0%)     Cast_[0]                     
+       cast_0 (Cast, CAST)                        [b:1,c:1]                         2   serving_default_ke..tensor_120   |                -2(-100.0%)     
+------ ------------------------------------------ --------------- ------------ ------ -------------------------------- --- -------------- --------------- ---------------------------- 
+1      arith_constant7 (Placeholder, )            []              1/4                                                    |                +1(+100.0%)     Eltwise/less_[2]             
+       eltwise_1 (Eltwise, LESS)                  [b:1,c:1]                         1                           cast_0   |                -1(-100.0%)     
+                                                                                                       arith_constant7   | 
+------ ------------------------------------------ --------------- ------------ ------ -------------------------------- --- -------------- --------------- ---------------------------- 
+2      arith_constant5 (Placeholder, )            []              1/4                                                    |                +1(+100.0%)     Eltwise/add_[1]              
+       eltwise_2 (Eltwise, ADD)                   [b:1,c:1]                         1                           cast_0   |                -1(-100.0%)     
+                                                                                                       arith_constant5   | 
+------ ------------------------------------------ --------------- ------------ ------ -------------------------------- --- -------------- --------------- ---------------------------- 
+3      where_3 (Where, SELECT_V2)                 [b:1,c:1]                                                  eltwise_1   |                                Where_[3]                    
+                                                                                                             eltwise_2   | 
+                                                                                                                cast_0   | 
+------ ------------------------------------------ --------------- ------------ ------ -------------------------------- --- -------------- --------------- ---------------------------- 
+4      arith_constant2 (Placeholder, )            [b:13,c:8]      104/416                                                |                                Gather_[4]                   
+       gather_4 (Gather, GATHER)                  [b:1,h:1,c:8]                                        arith_constant2   |                                
+                                                                                                               where_3   | 
+------ ------------------------------------------ --------------- ------------ ------ -------------------------------- --- -------------- --------------- ---------------------------- 
+5      pool_5 (Pool, MEAN)                        [b:1,h:1,c:8]                     8                         gather_4   |                                Pool_[5]                     
+       reshape_5_reshape (Reshape, MEAN)          [b:1,c:8]                                                     pool_5   |                                
+------ ------------------------------------------ --------------- ------------ ------ -------------------------------- --- -------------- --------------- ---------------------------- 
+6      arith_constant1 (Placeholder, )            [b:16,c:8]      128/512                                                | +64(+12.5%)    +160(+100.0%)   Dense_/Nonlinearity_[6, 7]   
+       arith_constant4 (Placeholder, )            [b:16]          16/64                                                  | -64(-100.0%)                   
+       gemm_6 (Gemm, FULLY_CONNECTED)             [b:1,c:16]                      144                reshape_5_reshape   |                -144(-100.0%)   
+                                                                                                       arith_constant1   | 
+                                                                                                       arith_constant4   | 
+       nl_6_nl (Nonlinearity, FULLY_CONNECTED)    [b:1,c:16]                       16                           gemm_6   |                -16(-100.0%)    
+------ ------------------------------------------ --------------- ------------ ------ -------------------------------- --- -------------- --------------- ---------------------------- 
+7      arith_constant (Placeholder, )             [b:13,c:16]     208/832                                                | +52(+6.2%)     +221(+100.0%)   Dense_[8]                    
+       arith_constant3 (Placeholder, )            [b:13]          13/52                                                  | -52(-100.0%)                   
+       gemm_7 (Gemm, FULLY_CONNECTED)             [b:1,c:13]                      221                          nl_6_nl   |                -221(-100.0%)   
+                                                                                                        arith_constant   | 
+                                                                                                       arith_constant3   | 
+------ ------------------------------------------ --------------- ------------ ------ -------------------------------- --- -------------- --------------- ---------------------------- 
+8      nl_8 (Nonlinearity, SOFTMAX)               [b:1,c:13]                      195                           gemm_7   |                                Nonlinearity_[o][9]          
+------ ------------------------------------------ --------------- ------------ ------ -------------------------------- --- -------------- --------------- ---------------------------- 
+model/c-model: macc=588/588  weights=1,884/1,884  activations=--/116 io=--/0
+
+
+
+Generated C-graph summary
+------------------------------------------------------------------------------------------------------------------------
+model name            : stm32_wordpredict_quant
+c-name                : network_1
+c-node #              : 10
+c-array #             : 18
+activations size      : 116 (1 segment)
+weights size          : 1884 (1 segment)
+macc                  : 588
+inputs                : ['serving_default_keras_tensor_120_output']
+outputs               : ['nl_8_output']
+
+C-Arrays (18)
+------ ----------------------------------------- ----------- ------------------------- ------------- --------- 
+c_id   name (*_array)                            item/size   domain/mem-pool           c-type        comment   
+------ ----------------------------------------- ----------- ------------------------- ------------- --------- 
+0      arith_constant2                           104/416     weights/weights           const float             
+1      arith_constant5                           1/4         weights/weights           const s32               
+2      arith_constant7                           1/4         weights/weights           const s32               
+3      cast_0_output                             1/4         activations/**default**   s32                     
+4      eltwise_1_output                          1/1         activations/**default**   bool                    
+5      eltwise_2_output                          1/4         activations/**default**   s32                     
+6      gather_4_output                           8/32        activations/**default**   float                   
+7      gemm_6_bias                               16/64       weights/weights           const float             
+8      gemm_6_output                             16/64       activations/**default**   float                   
+9      gemm_6_weights                            128/512     weights/weights           const float             
+10     gemm_7_bias                               13/52       weights/weights           const float             
+11     gemm_7_output                             13/52       activations/**default**   float                   
+12     gemm_7_weights                            208/832     weights/weights           const float             
+13     nl_6_nl_output                            16/64       activations/**default**   float                   
+14     nl_8_output                               13/52       activations/**default**   float         /output   
+15     pool_5_output                             8/32        activations/**default**   float                   
+16     serving_default_keras_tensor_120_output   1/4         activations/**default**   float         /input    
+17     where_3_output                            1/4         activations/**default**   s32                     
+------ ----------------------------------------- ----------- ------------------------- ------------- --------- 
+
+C-Layers (10)
+------ ---------------- ---- --------------- ------ ----- -------------------------------------------- ------------------ 
+c_id   name (*_layer)   id   layer_type      macc   rom   tensors                                      shape (array id)   
+------ ---------------- ---- --------------- ------ ----- -------------------------------------------- ------------------ 
+0      cast_0           0    Cast            2      0     I: serving_default_keras_tensor_120_output   f32(1x1) (16)      
+                                                          O: cast_0_output                             int32(1x1) (3)     
+------ ---------------- ---- --------------- ------ ----- -------------------------------------------- ------------------ 
+1      eltwise_2        2    Eltwise/add     1      4     I: cast_0_output                             int32(1x1) (3)     
+                                                          W: arith_constant5                           int32(1) (1)       
+                                                          O: eltwise_2_output                          int32(1x1) (5)     
+------ ---------------- ---- --------------- ------ ----- -------------------------------------------- ------------------ 
+2      eltwise_1        1    Eltwise/less    1      4     I: cast_0_output                             int32(1x1) (3)     
+                                                          W: arith_constant7                           int32(1) (2)       
+                                                          O: eltwise_1_output                          bool8(1x1) (4)     
+------ ---------------- ---- --------------- ------ ----- -------------------------------------------- ------------------ 
+3      where_3          3    Where           0      0     I: eltwise_1_output                          bool8(1x1) (4)     
+                                                          I: eltwise_2_output                          bool8(1x1) (4)     
+                                                          I: cast_0_output                             bool8(1x1) (4)     
+                                                          O: where_3_output                            int32(1x1) (17)    
+------ ---------------- ---- --------------- ------ ----- -------------------------------------------- ------------------ 
+4      gather_4         4    Gather          0      416   I: where_3_output                            int32(1x1) (17)    
+                                                          W: arith_constant2                           f32(13x8) (0)      
+                                                          O: gather_4_output                           f32(1x1x8) (6)     
+------ ---------------- ---- --------------- ------ ----- -------------------------------------------- ------------------ 
+5      pool_5           5    Pool            8      0     I: gather_4_output                           f32(1x1x8) (6)     
+                                                          O: pool_5_output                             f32(1x1x8) (15)    
+------ ---------------- ---- --------------- ------ ----- -------------------------------------------- ------------------ 
+6      gemm_6           6    Dense           144    576   I: pool_5_output                             f32(1x1x8) (15)    
+                                                          W: gemm_6_weights                            f32(16x8) (9)      
+                                                          W: gemm_6_bias                               f32(16) (7)        
+                                                          O: gemm_6_output                             f32(1x16) (8)      
+------ ---------------- ---- --------------- ------ ----- -------------------------------------------- ------------------ 
+7      nl_6_nl          6    Nonlinearity    16     0     I: gemm_6_output                             f32(1x16) (8)      
+                                                          O: nl_6_nl_output                            f32(1x16) (13)     
+------ ---------------- ---- --------------- ------ ----- -------------------------------------------- ------------------ 
+8      gemm_7           7    Dense           221    884   I: nl_6_nl_output                            f32(1x16) (13)     
+                                                          W: gemm_7_weights                            f32(13x16) (12)    
+                                                          W: gemm_7_bias                               f32(13) (10)       
+                                                          O: gemm_7_output                             f32(1x13) (11)     
+------ ---------------- ---- --------------- ------ ----- -------------------------------------------- ------------------ 
+9      nl_8             8    Nonlinearity    195    0     I: gemm_7_output                             f32(1x13) (11)     
+                                                          O: nl_8_output                               f32(1x13) (14)     
+------ ---------------- ---- --------------- ------ ----- -------------------------------------------- ------------------ 
+
+
+
+Number of operations per c-layer
+------- ------ -------------------------- ----- -------------- 
+c_id    m_id   name (type)                  #op           type 
+------- ------ -------------------------- ----- -------------- 
+0       0      cast_0 (Cast)                  2   smul_f32_s32 
+1       2      eltwise_2 (Eltwise/add)        1     op_s32_s32 
+2       1      eltwise_1 (Eltwise/less)       1     op_s32_s32 
+3       3      where_3 (Where)                0    smul_b8_s32 
+4       4      gather_4 (Gather)              0   smul_s32_f32 
+5       5      pool_5 (Pool)                  8   smul_f32_f32 
+6       6      gemm_6 (Dense)               144   smul_f32_f32 
+7       6      nl_6_nl (Nonlinearity)        16     op_f32_f32 
+8       7      gemm_7 (Dense)               221   smul_f32_f32 
+9       8      nl_8 (Nonlinearity)          195     op_f32_f32 
+------- ------ -------------------------- ----- -------------- 
+total                                       588 
+
+Number of operation types
+---------------- ----- ----------- 
+operation type       #           % 
+---------------- ----- ----------- 
+smul_f32_s32         2        0.3% 
+op_s32_s32           2        0.3% 
+smul_b8_s32          0        0.0% 
+smul_s32_f32         0        0.0% 
+smul_f32_f32       373       63.4% 
+op_f32_f32         211       35.9% 
+
+Complexity report (model)
+------ ---------------------------------- ------------------------- ------------------------- -------- 
+m_id   name                               c_macc                    c_rom                     c_id     
+------ ---------------------------------- ------------------------- ------------------------- -------- 
+0      serving_default_keras_tensor_120   |                  0.3%   |                  0.0%   [0]      
+1      arith_constant7                    |                  0.2%   |                  0.2%   [2]      
+2      arith_constant5                    |                  0.2%   |                  0.2%   [1]      
+3      where_3                            |                  0.0%   |                  0.0%   [3]      
+4      arith_constant2                    |                  0.0%   ||||||||          22.1%   [4]      
+5      pool_5                             |                  1.4%   |                  0.0%   [5]      
+6      arith_constant1                    |||||||||||       27.2%   ||||||||||        30.6%   [6, 7]   
+7      arith_constant                     ||||||||||||||||  37.6%   ||||||||||||||||  46.9%   [8]      
+8      nl_8                               ||||||||||||||    33.2%   |                  0.0%   [9]      
+------ ---------------------------------- ------------------------- ------------------------- -------- 
+macc=588 weights=1,884 act=116 ram_io=0
+ 
+ Requested memory size by section - "stm32f4" target
+ ------------------------------ -------- -------- ------- ----- 
+ module                             text   rodata    data   bss 
+ ------------------------------ -------- -------- ------- ----- 
+ NetworkRuntime1000_CM4_GCC.a     28,104        0       0     0 
+ network_1.o                         612      100   2,540   200 
+ network_1_data.o                     48       16      88     0 
+ lib (toolchain)*                  1,154       24       0     0 
+ ------------------------------ -------- -------- ------- ----- 
+ RT total**                       29,918      140   2,628   200 
+ ------------------------------ -------- -------- ------- ----- 
+ weights                               0    1,888       0     0 
+ activations                           0        0       0   116 
+ io                                    0        0       0     0 
+ ------------------------------ -------- -------- ------- ----- 
+ TOTAL                            29,918    2,028   2,628   316 
+ ------------------------------ -------- -------- ------- ----- 
+ *  toolchain objects (libm/libgcc*)
+ ** RT AI runtime objects (kernels+infrastructure)
+  
+  Summary - "stm32f4" target
+  ---------------------------------------------------
+               FLASH (ro)      %*   RAM (rw)       % 
+  ---------------------------------------------------
+  RT total         32,686   94.5%      2,828   96.1% 
+  ---------------------------------------------------
+  TOTAL            34,574              2,944         
+  ---------------------------------------------------
+  *  rt/total
+
+
+Generated files (7)
+-------------------------------------------------------------------- 
+C:\Users\salla\.stm32cubemx\network_output\network_1_data_params.h   
+C:\Users\salla\.stm32cubemx\network_output\network_1_data_params.c   
+C:\Users\salla\.stm32cubemx\network_output\network_1_data.h          
+C:\Users\salla\.stm32cubemx\network_output\network_1_data.c          
+C:\Users\salla\.stm32cubemx\network_output\network_1_config.h        
+C:\Users\salla\.stm32cubemx\network_output\network_1.h               
+C:\Users\salla\.stm32cubemx\network_output\network_1.c               
